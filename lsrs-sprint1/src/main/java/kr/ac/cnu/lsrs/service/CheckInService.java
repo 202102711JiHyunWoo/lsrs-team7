@@ -25,7 +25,7 @@ public class CheckInService {
         if (!now.isBefore(reservation.getEndAt()))
             throw BusinessException.conflict("CHECKIN_EXPIRED", "예약 이용 종료 시각이 지나 체크인할 수 없습니다.");
         if (now.isAfter(reservation.getCheckInDeadlineAt()))
-            throw BusinessException.conflict("CHECKIN_EXPIRED", "입실 유예시간(15분)이 지나 체크인할 수 없습니다.");
+            throw BusinessException.conflict("CHECKIN_EXPIRED", "입실 유예시간(" + reservation.getPolicy().getGraceMinutes() + "분)이 지나 체크인할 수 없습니다.");
         reservation.checkIn(now);
         return ReservationView.of(reservation);
     }

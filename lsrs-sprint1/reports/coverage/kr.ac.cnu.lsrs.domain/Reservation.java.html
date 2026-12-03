@@ -5,7 +5,7 @@ import java.time.Instant;
 
 @Entity @Table(name = &quot;reservation&quot;)
 public class Reservation {
-<span class="fc" id="L8">    public enum Status { RESERVED, CHECKED_IN, COMPLETED, AUTO_CANCELLED }</span>
+<span class="fc" id="L8">    public enum Status { RESERVED, CHECKED_IN, COMPLETED, AUTO_CANCELLED, CANCELLED }</span>
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &quot;user_id&quot;) private AppUser user;
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &quot;seat_id&quot;) private Seat seat;
@@ -25,16 +25,19 @@ public class Reservation {
 <span class="fc" id="L25">    }</span>
 <span class="fc" id="L26">    public void checkIn(Instant now) { status = Status.CHECKED_IN; checkedInAt = now; }</span>
 <span class="fc" id="L27">    public void complete(Instant now) { status = Status.COMPLETED; completedAt = now; }</span>
-<span class="fc" id="L28">    public Long getId() { return id; }</span>
-<span class="fc" id="L29">    public AppUser getUser() { return user; }</span>
-<span class="fc" id="L30">    public Seat getSeat() { return seat; }</span>
-<span class="fc" id="L31">    public PolicyVersion getPolicy() { return policy; }</span>
-<span class="fc" id="L32">    public Instant getStartAt() { return startAt; }</span>
-<span class="fc" id="L33">    public Instant getEndAt() { return endAt; }</span>
-<span class="nc" id="L34">    public Instant getReservedAt() { return reservedAt; }</span>
-<span class="fc" id="L35">    public Instant getCheckInDeadlineAt() { return checkInDeadlineAt; }</span>
-<span class="fc" id="L36">    public Instant getCheckedInAt() { return checkedInAt; }</span>
-<span class="fc" id="L37">    public Instant getCompletedAt() { return completedAt; }</span>
-<span class="fc" id="L38">    public Status getStatus() { return status; }</span>
+<span class="fc" id="L28">    public void cancel() { status = Status.CANCELLED; }</span>
+<span class="fc" id="L29">    public void autoCancel() { status = Status.AUTO_CANCELLED; }</span>
+<span class="fc" id="L30">    public void extendTo(Instant until) { endAt = until; }</span>
+<span class="fc" id="L31">    public Long getId() { return id; }</span>
+<span class="fc" id="L32">    public AppUser getUser() { return user; }</span>
+<span class="fc" id="L33">    public Seat getSeat() { return seat; }</span>
+<span class="fc" id="L34">    public PolicyVersion getPolicy() { return policy; }</span>
+<span class="fc" id="L35">    public Instant getStartAt() { return startAt; }</span>
+<span class="fc" id="L36">    public Instant getEndAt() { return endAt; }</span>
+<span class="fc" id="L37">    public Instant getReservedAt() { return reservedAt; }</span>
+<span class="fc" id="L38">    public Instant getCheckInDeadlineAt() { return checkInDeadlineAt; }</span>
+<span class="fc" id="L39">    public Instant getCheckedInAt() { return checkedInAt; }</span>
+<span class="fc" id="L40">    public Instant getCompletedAt() { return completedAt; }</span>
+<span class="fc" id="L41">    public Status getStatus() { return status; }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

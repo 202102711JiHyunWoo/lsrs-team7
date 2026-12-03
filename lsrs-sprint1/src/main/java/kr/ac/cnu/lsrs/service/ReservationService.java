@@ -82,6 +82,30 @@ public class ReservationService {
         return ReservationView.of(reservation);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ReservationView extend(long userId, long reservationId, ExtensionRequest request) {
+        Reservation reservation = lockOwned(userId, reservationId);
+        Instant now = clock.instant();
+        AppUser user = reservation.getUser();
+        if (user.isRestricted(now))
+            throw new BusinessException(HttpStatus.CONFLICT, "RESERVATION_RESTRICTED", "예약 제한 기간에는 연장할 수 없습니다.", Map.of("restrictedUntil", user.getRestrictedUntil().toString()));
+        if (reservation.getStatus() != Reservation.Status.CHECKED_IN || !now.isBefore(reservation.getEndAt()))
+            throw BusinessException.conflict("INVALID_RESERVATION_STATE", "종료 시각 전인 본인의 이용 중 예약만 연장할 수 있습니다.");
+        Integer minutes = request.additionalMinutes();
+        if (minutes == null || minutes < 30 || minutes > 1440 || minutes % 30 != 0)
+            throw BusinessException.bad("연장 시간은 30분 단위로 입력해 주세요.");
+        PolicyVersion policy = policies.currentEntity();
+        Instant until = reservation.getEndAt().plusSeconds(minutes * 60L);
+        TimeRules.validate(reservation.getStartAt(), until, policy.getReservationUnitMinutes());
+        if (Duration.between(reservation.getStartAt(), until).toMinutes() > policy.getMaxMinutes())
+            throw BusinessException.bad("현재 정책에서 총 이용 시간은 최대 " + policy.getMaxMinutes() + "분입니다.");
+        if (reservations.countExtensionConflicts(reservationId, userId, reservation.getSeat().getId(),
+                reservation.getEndAt(), until, ACTIVE) > 0)
+            throw BusinessException.conflict("RESERVATION_CONFLICT", "추가 시간대에 좌석 또는 본인의 다른 예약이 있습니다. 기존 종료 시간은 유지됩니다.");
+        reservation.extendTo(until);
+        return ReservationView.of(reservation);
+    }
+
     @Transactional(readOnly = true)
     public List<ReservationView> mine(long userId) {
         return reservations.findByUserIdOrderByStartAtDescIdDesc(userId).stream().map(ReservationView::of).toList();

@@ -1,0 +1,11 @@
+{
+  "requests": 100,
+  "warmup": 10,
+  "database": "real file H2; disposable demo data; 48 seats",
+  "transport": "real loopback HTTP including JWT/MVC/JPA",
+  "p50": 5.612730000000738,
+  "p95": 7.103392999999414,
+  "max": 8.790885999998864,
+  "thresholdEachMs": 500,
+  "pass": true
+}

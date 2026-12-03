@@ -10,6 +10,8 @@ logging:
   level:
     root: WARN
 app:
+  lifecycle:
+    enabled: false
   jwt:
     secret: 'test-only-signing-key-with-at-least-thirty-two-bytes-2026'
   mail:

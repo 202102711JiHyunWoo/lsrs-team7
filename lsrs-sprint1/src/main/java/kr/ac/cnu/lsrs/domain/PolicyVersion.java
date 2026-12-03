@@ -29,6 +29,12 @@ public class PolicyVersion {
         next.noShowThreshold = noShowThreshold; next.restrictionDays = restrictionDays;
         return next;
     }
+    public PolicyVersion nextSettings(Mode mode, int normal, int exam, int grace, int threshold, int days, Instant now) {
+        PolicyVersion next = nextMode(mode, now);
+        next.normalMaxMinutes = normal; next.examMaxMinutes = exam; next.graceMinutes = grace;
+        next.noShowThreshold = threshold; next.restrictionDays = days;
+        return next;
+    }
     public Long getId() { return id; }
     public long getVersionNo() { return versionNo; }
     public Mode getMode() { return mode; }

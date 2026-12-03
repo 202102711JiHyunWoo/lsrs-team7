@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="kr.ac.cnu.lsrs.ReservationIntegrationTest" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-12-02T07:21:45.850Z" hostname="4e3ca2555405" time="7.315">
+  <properties/>
+  <testcase name="US03_gridContainsAllFourDisplayStatesWithoutPrivateData()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.231"/>
+  <testcase name="US12_duplicateCheckInIsIdempotentEvenAfterGraceWindow()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.17"/>
+  <testcase name="US12_checkInBeforeStartIsRejected()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.152"/>
+  <testcase name="US12_wrongQrDoesNotChangeReservationState()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.154"/>
+  <testcase name="US12_generatedPngDecodesAndChecksInReservedSeat()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.484"/>
+  <testcase name="US10_exitReleasesSeatAndKeepsOriginalReservationTime()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.316"/>
+  <testcase name="US12_completedReservationCannotBeCheckedInAgain()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.158"/>
+  <testcase name="US03_invalidMidnightQueryIsRejected()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.146"/>
+  <testcase name="US03_missingOrMalformedQueryIsRejected()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.148"/>
+  <testcase name="reservationRestrictionIsEnforcedBeforeSprint2AutomaticPenalties()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.149"/>
+  <testcase name="US02_otherStudentCannotReadReservationDetail()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.297"/>
+  <testcase name="US12_otherStudentCannotCheckInReservation()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.16"/>
+  <testcase name="US04_exactNormalMaximumFourHoursIsAllowed()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.157"/>
+  <testcase name="US06_midnightEndIsAllowedAndNextDayReservationIsAdjacent()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.168"/>
+  <testcase name="invalid interval &quot;2026-11-14T11:30:00+09:00&quot; to &quot;2026-11-14T10:30:00+09:00&quot;" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.158"/>
+  <testcase name="invalid interval &quot;2026-11-14T10:30:00+09:00&quot; to &quot;2026-11-14T10:30:00+09:00&quot;" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.151"/>
+  <testcase name="invalid interval &quot;2026-11-14T23:30:00+09:00&quot; to &quot;2026-11-15T00:30:00+09:00&quot;" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.152"/>
+  <testcase name="invalid interval &quot;2026-11-14T10:15:00+09:00&quot; to &quot;2026-11-14T11:30:00+09:00&quot;" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.149"/>
+  <testcase name="invalid interval &quot;2026-11-14T10:30:01+09:00&quot; to &quot;2026-11-14T11:30:00+09:00&quot;" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.146"/>
+  <testcase name="invalid interval &quot;2026-11-14T10:30:00.001+09:00&quot; to &quot;2026-11-14T11:30:00+09:00&quot;" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.149"/>
+  <testcase name="invalid interval &quot;2026-11-14T10:30:00+09:00&quot; to &quot;2026-11-14T15:00:00+09:00&quot;" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.148"/>
+  <testcase name="US12_oneNanosecondAfterDeadlineIsRejectedWithoutScheduler()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.154"/>
+  <testcase name="US10_exitPreservesFollowingStudentsReservation()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.159"/>
+  <testcase name="US07_differentStudentCannotReserveSameSeatOverlap()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.155"/>
+  <testcase name="US12_exactDeadlineIsAllowed()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.155"/>
+  <testcase name="US10_otherStudentCannotExitAndDuplicateExitIsRejected()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.443"/>
+  <testcase name="US06_adminCannotCreateStudentReservation()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.147"/>
+  <testcase name="US06_missingSeatIs404()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.15"/>
+  <testcase name="US07_sameStudentCannotReserveOverlappingDifferentSeats()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.155"/>
+  <testcase name="US12_autoCancelledReservationCannotBeCheckedIn()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.155"/>
+  <testcase name="US07_adjacentReservationsAreAllowedForSameSeat()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.151"/>
+  <testcase name="restrictionEndsExactlyAtItsDeadline()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.157"/>
+  <testcase name="US10_reservedButNotCheckedInCannotExit()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.171"/>
+  <testcase name="US06_pastStartIsRejected()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.15"/>
+  <testcase name="US06_validReservationPersistsAndSnapshotsStartBasedDeadline()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.178"/>
+  <testcase name="US07_adjacentReservationsAreAllowedForSameStudent()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.149"/>
+  <testcase name="US03_invalidQueryReturns400NotAvailableSeats()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.141"/>
+  <testcase name="US03_fullyBookedGridReportsZeroAvailability()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.348"/>
+  <testcase name="US12_validQrForDifferentSeatIsRejected()" classname="kr.ac.cnu.lsrs.ReservationIntegrationTest" time="0.166"/>
+  <system-out><![CDATA[2026-12-02T16:21:45.847+09:00  WARN 190 --- [lsrs-sprint1] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : For test class [kr.ac.cnu.lsrs.ReservationIntegrationTest], the following 'default' context configuration classes were detected but are currently ignored: kr.ac.cnu.lsrs.IntegrationSupport$TimeConfiguration. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -18,8 +18,8 @@ public class AdminPolicyController {
     public AdminPolicyController(PolicyService policies, QrService qr, SeatRepository seats) { this.policies = policies; this.qr = qr; this.seats = seats; }
     @GetMapping("/policies") public PolicyView current() { return policies.current(); }
     @PutMapping("/policies")
-    public PolicyView changeMode(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody PolicyModeRequest request) {
-        return policies.changeMode(user.id(), request);
+    public PolicyView changeMode(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody PolicyUpdateRequest request) {
+        return policies.update(user.id(), request);
     }
     @GetMapping("/seats") public List<SeatView> listSeats() {
         return seats.findAllByOrderByCodeAsc().stream().map(seat -> new SeatView(seat.getId(), seat.getCode(), seat.getZone(), "", false)).toList();

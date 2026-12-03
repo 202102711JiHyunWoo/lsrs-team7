@@ -21,19 +21,50 @@ public class PolicyService {
     }
 <span class="fc" id="L22">    public PolicyView current() { return PolicyView.of(currentEntity()); }</span>
 
-    /** Sprint 1 supports switching the existing mode for US-04; numeric policy editing belongs to Sprint 2. */
+    private void lockPolicyAnchor() {
+<span class="fc" id="L25">        PolicyVersion anchor = policies.findFirstByOrderByVersionNoAsc().orElseThrow();</span>
+<span class="fc" id="L26">        policies.findLockedById(anchor.getId()).orElseThrow(BusinessException::missing);</span>
+<span class="fc" id="L27">    }</span>
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public PolicyView update(long adminId, PolicyUpdateRequest request) {
+<span class="fc" id="L30">        AppUser admin = users.findLockedById(adminId).orElseThrow(BusinessException::missing);</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">        if (admin.getRole() != AppUser.Role.ADMIN || admin.getStatus() != AppUser.Status.ACTIVE)</span>
+<span class="nc" id="L32">            throw BusinessException.forbidden(&quot;관리자만 정책을 변경할 수 있습니다.&quot;);</span>
+<span class="fc" id="L33">        lockPolicyAnchor();</span>
+<span class="fc" id="L34">        PolicyVersion current = currentEntity();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (current.getVersionNo() != request.versionNo())</span>
+<span class="fc" id="L36">            throw BusinessException.conflict(&quot;POLICY_CHANGED&quot;, &quot;다른 관리자가 정책을 변경했습니다. 최신 정책을 다시 확인해 주세요.&quot;);</span>
+<span class="fc" id="L37">        var values = java.util.Arrays.asList(request.normalMaxMinutes(), request.examMaxMinutes(), request.graceMinutes(), request.noShowThreshold(), request.restrictionDays());</span>
+<span class="fc" id="L38">        boolean modeOnly = values.stream().allMatch(java.util.Objects::isNull);</span>
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (!modeOnly &amp;&amp; values.stream().anyMatch(java.util.Objects::isNull))</span>
+<span class="fc" id="L40">            throw BusinessException.bad(&quot;최대 이용 시간, 입실 유예시간, 노쇼 기준과 제한 기간을 모두 입력해 주세요.&quot;);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        int normal = modeOnly ? current.getNormalMaxMinutes() : request.normalMaxMinutes();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        int exam = modeOnly ? current.getExamMaxMinutes() : request.examMaxMinutes();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        int grace = modeOnly ? current.getGraceMinutes() : request.graceMinutes();</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        int threshold = modeOnly ? current.getNoShowThreshold() : request.noShowThreshold();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        int days = modeOnly ? current.getRestrictionDays() : request.restrictionDays();</span>
+<span class="pc bpc" id="L46" title="5 of 12 branches missed.">        if (normal &lt; 30 || normal &gt; 1440 || normal % 30 != 0 || exam &lt; 30 || exam &gt; 1440 || exam % 30 != 0)</span>
+<span class="fc" id="L47">            throw BusinessException.bad(&quot;최대 이용 시간은 30~1440분 범위의 30분 단위로 입력해 주세요.&quot;);</span>
+<span class="pc bpc" id="L48" title="6 of 12 branches missed.">        if (grace &lt; 1 || grace &gt; 1440 || threshold &lt; 1 || threshold &gt; 100 || days &lt; 1 || days &gt; 365)</span>
+<span class="nc" id="L49">            throw BusinessException.bad(&quot;유예시간 1~1440분, 노쇼 기준 1~100회, 제한 기간 1~365일을 입력해 주세요.&quot;);</span>
+<span class="pc bpc" id="L50" title="1 of 6 branches missed.">        if (current.getMode() == request.mode() &amp;&amp; current.getNormalMaxMinutes() == normal &amp;&amp; current.getExamMaxMinutes() == exam &amp;&amp;</span>
+<span class="pc bpc" id="L51" title="2 of 6 branches missed.">                current.getGraceMinutes() == grace &amp;&amp; current.getNoShowThreshold() == threshold &amp;&amp; current.getRestrictionDays() == days)</span>
+<span class="fc" id="L52">            return PolicyView.of(current);</span>
+<span class="fc" id="L53">        return PolicyView.of(policies.saveAndFlush(current.nextSettings(request.mode(), normal, exam, grace, threshold, days, clock.instant())));</span>
+    }
+
+    /** Backward-compatible mode-only operation; all updates lock the first immutable policy row. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public PolicyView changeMode(long adminId, PolicyModeRequest request) {
-<span class="fc" id="L27">        AppUser admin = users.findLockedById(adminId).orElseThrow(BusinessException::missing);</span>
-<span class="pc bpc" id="L28" title="2 of 4 branches missed.">        if (admin.getRole() != AppUser.Role.ADMIN || admin.getStatus() != AppUser.Status.ACTIVE)</span>
-<span class="nc" id="L29">            throw BusinessException.forbidden(&quot;관리자만 정책을 변경할 수 있습니다.&quot;);</span>
-<span class="fc" id="L30">        PolicyVersion first = currentEntity();</span>
-<span class="fc" id="L31">        policies.findLockedById(first.getId()).orElseThrow(BusinessException::missing);</span>
-<span class="fc" id="L32">        PolicyVersion current = currentEntity();</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (current.getVersionNo() != request.versionNo())</span>
-<span class="fc" id="L34">            throw BusinessException.conflict(&quot;POLICY_CHANGED&quot;, &quot;다른 관리자가 정책을 변경했습니다. 최신 정책을 다시 확인해 주세요.&quot;);</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (current.getMode() == request.mode()) return PolicyView.of(current);</span>
-<span class="fc" id="L36">        return PolicyView.of(policies.saveAndFlush(current.nextMode(request.mode(), clock.instant())));</span>
+<span class="fc" id="L59">        AppUser admin = users.findLockedById(adminId).orElseThrow(BusinessException::missing);</span>
+<span class="pc bpc" id="L60" title="2 of 4 branches missed.">        if (admin.getRole() != AppUser.Role.ADMIN || admin.getStatus() != AppUser.Status.ACTIVE)</span>
+<span class="nc" id="L61">            throw BusinessException.forbidden(&quot;관리자만 정책을 변경할 수 있습니다.&quot;);</span>
+<span class="fc" id="L62">        lockPolicyAnchor();</span>
+<span class="fc" id="L63">        PolicyVersion current = currentEntity();</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (current.getVersionNo() != request.versionNo())</span>
+<span class="fc" id="L65">            throw BusinessException.conflict(&quot;POLICY_CHANGED&quot;, &quot;다른 관리자가 정책을 변경했습니다. 최신 정책을 다시 확인해 주세요.&quot;);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (current.getMode() == request.mode()) return PolicyView.of(current);</span>
+<span class="fc" id="L67">        return PolicyView.of(policies.saveAndFlush(current.nextMode(request.mode(), clock.instant())));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

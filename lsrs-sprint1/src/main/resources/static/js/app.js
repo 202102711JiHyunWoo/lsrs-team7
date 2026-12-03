@@ -169,6 +169,7 @@
       $('#time-hint').classList.add('warning'); renderSummary(); return;
     }
     const generation = ++state.generation; state.loading = true;
+    const personal = refreshPersonal(generation);
     $('#query-button').disabled = true;
     try {
       const params = new URLSearchParams(query);
@@ -182,12 +183,7 @@
       $('#time-hint').textContent = `${query.start}–${query.end} 좌석 현황이에요. 다른 이용자의 변경 사항은 자동으로 갱신돼요.`;
       $('#time-hint').classList.remove('warning');
       $('#last-updated').textContent = `${timeOf(result.serverTime)} 확인`;
-      try {
-        const reservations = await api('/api/me/reservations');
-        if (generation === state.generation && state.user) { state.reservations = reservations; renderMine(); }
-      } catch (error) {
-        if (generation === state.generation && state.user) $('#my-list').replaceChildren(element('p', 'inline-error', error.message));
-      }
+
     } catch (error) {
       if (generation !== state.generation || !state.user) return;
       state.loaded = false; state.selected = null; $('#available-count').textContent = '—';
@@ -200,6 +196,7 @@
       if (generation === state.generation) { state.loading = false; if (state.user?.role === 'STUDENT') renderSummary(); }
       $('#query-button').disabled = false;
     }
+    await personal;
   }
   function renderSeats() {
     const focusedCode = document.activeElement?.dataset?.seatCode;
@@ -245,33 +242,70 @@
     showMessage($('#booking-error'), error);
     $('#reserve-button').disabled = Boolean(error || !state.loaded || !state.selected || state.loading);
   }
+  async function refreshPersonal(generation) {
+    try {
+      const [user, reservations] = await Promise.all([api('/api/me'), api('/api/me/reservations')]);
+      if (generation !== state.generation || !state.user) return;
+      state.user = user; state.reservations = reservations;
+      renderMine(); renderSummary();
+      const restricted = user.restrictedUntil && Date.parse(user.restrictedUntil) > serverNow();
+      showMessage($('#restriction-notice'), restricted
+        ? `노쇼 누적 ${user.noShowCount}회로 예약·연장이 제한되어 있어요. ${dateLabel(user.restrictedUntil)} ${timeOf(user.restrictedUntil)} 이후 다시 이용할 수 있어요.`
+        : `노쇼 누적 ${user.noShowCount}회 · 현재 예약 제한 없음`, Boolean(restricted));
+    } catch (error) {
+      if (generation === state.generation && state.user) $('#my-list').replaceChildren(element('p', 'inline-error', error.message));
+    }
+  }
   function renderMine() {
     const list = $('#my-list'); list.replaceChildren();
     const active = state.reservations.filter(reservation => ['RESERVED', 'CHECKED_IN'].includes(reservation.status));
     $('#my-count').textContent = active.length;
-    if (!active.length) list.append(element('p', 'muted', '현재 예약한 좌석이 없어요. 원하는 좌석을 선택해 보세요.'));
+    if (!active.length) list.append(element('p', 'muted', state.reservations.length
+      ? '현재 이용 중이거나 입실 대기 중인 예약이 없어요.' : '예약 내역이 없어요. 원하는 좌석을 선택해 보세요.'));
     for (const reservation of active) {
       const card = element('article', 'reservation-card'); card.dataset.reservationId = reservation.id;
       const header = element('div', 'reservation-card-header'); header.append(element('strong', '', reservation.seatCode),
         element('span', reservation.status === 'CHECKED_IN' ? 'status-tag in-use' : 'status-tag', reservation.status === 'CHECKED_IN' ? '이용 중' : '입실 대기'));
       card.append(header, element('p', '', `${dateLabel(reservation.startAt)} · ${zoneNames[reservation.zone]}`),
-        element('p', '', `${timeOf(reservation.startAt)} – ${reservationEndTime(reservation)}`));
+        element('p', 'reservation-time', `${timeOf(reservation.startAt)} – ${reservationEndTime(reservation)}`));
       if (reservation.status === 'RESERVED') {
         card.append(element('p', 'deadline', `${timeOf(reservation.checkInDeadlineAt)}까지 체크인해 주세요`));
         const button = element('button', 'button button-secondary button-full', 'QR 체크인'); button.type = 'button';
         button.addEventListener('click', () => openCheckIn(reservation)); card.append(button);
         const cancelButton = element('button', 'button button-subtle button-full', '예약 취소');
-        cancelButton.type = 'button';
-        cancelButton.addEventListener('click', () => confirmCancellation(reservation));
-        card.append(cancelButton);
+        cancelButton.type = 'button'; cancelButton.addEventListener('click', () => confirmCancellation(reservation)); card.append(cancelButton);
       } else {
-        const button = element('button', 'button button-secondary button-full', '퇴실하고 좌석 반환'); button.type = 'button';
+        const extend = element('button', 'button button-secondary button-full', '30분 연장'); extend.type = 'button';
+        extend.addEventListener('click', () => confirmExtension(reservation)); card.append(extend);
+        const button = element('button', 'button button-subtle button-full', '퇴실하고 좌석 반환'); button.type = 'button';
         button.addEventListener('click', () => confirmExit(reservation)); card.append(button);
       }
       list.append(card);
     }
-    const completed = state.reservations.filter(reservation => reservation.status === 'COMPLETED');
-    if (completed.length) list.append(element('p', 'field-hint', `이용 완료 ${completed.length}건 · 좌석을 반환해 주셔서 감사해요.`));
+    const history = state.reservations.filter(reservation => !['RESERVED', 'CHECKED_IN'].includes(reservation.status));
+    if (history.length) {
+      const details = element('details', 'reservation-history');
+      details.append(element('summary', '', `지난 예약 내역 ${history.length}건`));
+      const statusNames = { COMPLETED: '이용 완료', AUTO_CANCELLED: '노쇼 자동 취소', CANCELLED: '예약 취소' };
+      for (const reservation of history) {
+        const card = element('article', 'reservation-history-card'); card.dataset.reservationId = reservation.id;
+        card.append(element('strong', '', `${reservation.seatCode} · ${statusNames[reservation.status] || reservation.status}`),
+          element('p', '', `${dateLabel(reservation.startAt)} ${timeOf(reservation.startAt)} – ${reservationEndTime(reservation)}`));
+        if (reservation.completedAt) card.append(element('p', 'field-hint', `종료 처리: ${dateLabel(reservation.completedAt)} ${timeOf(reservation.completedAt)}`));
+        if (reservation.status === 'AUTO_CANCELLED') card.append(element('p', 'field-hint', '입실 기한 내 체크인이 없어 자동 취소되었습니다.'));
+        details.append(card);
+      }
+      list.append(details);
+    }
+  }
+  function confirmExtension(reservation) {
+    confirmation('이용 시간을 30분 연장할까요?', `${reservation.seatCode} · 현재 종료 ${reservationEndTime(reservation)}\n다음 예약과 겹치지 않고 현재 최대 이용 시간 이내인 경우 연장됩니다.`, '연장 확정', async () => {
+      const updated = await api(`/api/reservations/${reservation.id}/extension`, { method: 'PATCH', body: { additionalMinutes: 30 } });
+      state.generation++;
+      state.reservations = state.reservations.map(item => item.id === updated.id ? updated : item);
+      renderMine(); $('#confirm-dialog').close(); await refreshData(true);
+      toast(`이용 시간을 ${reservationEndTime(updated)}까지 연장했어요.`);
+    });
   }
 
   function confirmation(title, text, label, action) {
@@ -401,7 +435,7 @@
 
   async function loadAdmin() {
     try {
-      state.policy = await api('/api/admin/policies'); $('#admin-mode').value = state.policy.mode;
+      state.policy = await api('/api/admin/policies'); renderAdminPolicy();
       state.adminSeats = await api('/api/admin/seats');
       $('#qr-seat-select').replaceChildren(...state.adminSeats.map(seat => {
         const option = element('option', '', `${seat.code} · ${zoneNames[seat.zone]}`); option.value = seat.id; return option;
@@ -484,14 +518,40 @@
   $('#qr-file').addEventListener('change', event => scanFile(event.target.files[0]));
   $('#checkin-dialog').addEventListener('close', () => { stopCamera(); state.checkin = null; });
   window.addEventListener('beforeunload', stopCamera);
+  function renderAdminPolicy() {
+    const policy = state.policy;
+    for (const [id, value] of [['#admin-mode', policy.mode], ['#admin-normal', policy.normalMaxMinutes],
+      ['#admin-exam', policy.examMaxMinutes], ['#admin-grace', policy.graceMinutes],
+      ['#admin-threshold', policy.noShowThreshold], ['#admin-days', policy.restrictionDays]]) $(id).value = value;
+    $('#policy-version').textContent = `정책 버전 ${policy.versionNo} · 현재 최대 ${policy.maxMinutes}분 · 예약 단위 ${policy.reservationUnitMinutes}분`;
+    $('#demo-clock-controls').hidden = !state.info?.demo;
+  }
   $('#policy-form').addEventListener('submit', async event => {
     event.preventDefault();
     await busy(event.submitter, async () => {
       try {
-        state.policy = await api('/api/admin/policies', { method: 'PUT', body: { mode: $('#admin-mode').value, versionNo: state.policy.versionNo } });
-        $('#policy-message').textContent = `${state.policy.mode === 'EXAM' ? '시험기간' : '평상시'} 정책을 적용했어요. 새 예약은 최대 ${state.policy.maxMinutes / 60}시간까지 가능해요.`;
-        toast('운영 기간을 변경했어요.');
-      } catch (error) { $('#policy-message').textContent = error.message; if (error.code === 'POLICY_CHANGED') state.policy = await api('/api/admin/policies'); }
+        state.policy = await api('/api/admin/policies', { method: 'PUT', body: { mode: $('#admin-mode').value,
+          versionNo: state.policy.versionNo, normalMaxMinutes: Number($('#admin-normal').value), examMaxMinutes: Number($('#admin-exam').value),
+          graceMinutes: Number($('#admin-grace').value), noShowThreshold: Number($('#admin-threshold').value), restrictionDays: Number($('#admin-days').value) } });
+        renderAdminPolicy();
+        showMessage($('#policy-message'), `${state.policy.mode === 'EXAM' ? '시험기간' : '평상시'} 정책을 저장했어요. 새 예약은 최대 ${state.policy.maxMinutes / 60}시간까지 가능해요.`, false);
+        toast('운영 정책을 저장했어요.');
+      } catch (error) {
+        showMessage($('#policy-message'), error.message);
+        if (error.code === 'POLICY_CHANGED') { state.policy = await api('/api/admin/policies'); renderAdminPolicy(); }
+      }
+    });
+  });
+  $('#demo-advance').addEventListener('click', async event => {
+    await busy(event.currentTarget, async () => {
+      try {
+        const result = await api('/api/admin/demo/clock', { method: 'POST', body: { additionalMinutes: Number($('#demo-advance-minutes').value) } });
+        setServerTime(result.serverTime);
+        // A large jump also expires JWTs. Issue a new token using the existing demo account.
+        const login = await api('/api/auth/tokens', { method: 'POST', auth: false, body: { identifier: 'admin@example.test', password: 'Demo1234!' } });
+        state.token = login.accessToken; state.user = login.user; sessionStorage.setItem('lsrs.token', state.token);
+        showMessage($('#demo-clock-message'), `시연 시각: ${dateLabel(result.serverTime)} ${timeOf(result.serverTime)} · 예약 상태 ${result.processedCount}건 처리. 다른 창에서 로그인이 만료되면 다시 로그인해 주세요.`, false);
+      } catch (error) { showMessage($('#demo-clock-message'), error.message); }
     });
   });
   $('#qr-seat-select').addEventListener('change', loadQr);

@@ -6,8 +6,8 @@ plugins {
 }
 
 group = 'kr.ac.cnu'
-version = '1.0.0-sprint1'
-description = 'Team 7 Library Seat Reservation System Sprint 1'
+version = '2.0.0-sprint2'
+description = 'Team 7 Library Seat Reservation System Sprint 2'
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
@@ -36,17 +36,38 @@ tasks.withType(JavaCompile).configureEach {
 }
 test {
     useJUnitPlatform()
+    exclude '**/SeatPerformanceTest.class'
     maxHeapSize = '768m'
     testLogging { events 'passed', 'skipped', 'failed'; exceptionFormat 'full' }
     finalizedBy jacocoTestReport
 }
 jacoco { toolVersion = '0.8.13' }
 jacocoTestReport { reports { xml.required = true; html.required = true } }
-bootJar { archiveFileName = 'lsrs-sprint1.jar' }
+bootJar {
+    // Keep launcher compatibility; every successful bootJar refreshes the distributed JAR.
+    archiveFileName = 'lsrs-sprint1.jar'
+    doLast {
+        def builtJar = archiveFile.get().asFile
+        copy { from builtJar; into layout.projectDirectory.dir('dist') }
+    }
+}
 jar { enabled = false }
 
 wrapper {
     gradleVersion = '8.14.3'
     distributionType = Wrapper.DistributionType.BIN
     distributionSha256Sum = 'bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531'
+}
+
+// Performance is isolated from the concurrent regression suite for repeatable timings.
+tasks.register('performanceTest', Test) {
+    description = 'US05: 100 authenticated seat queries, each <= 500ms with freshness assertions'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    include '**/SeatPerformanceTest.class'
+    maxHeapSize = '768m'
+    testLogging { events 'passed', 'failed'; exceptionFormat 'full' }
+    shouldRunAfter test
 }

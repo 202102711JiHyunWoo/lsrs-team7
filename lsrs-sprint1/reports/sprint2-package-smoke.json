@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "jarSha256": "bb76774831d2f038739cafa2b44edcb62711782126e757a51c57a27b0605d412",
+  "checks": [
+    "ZIP CRC, no personal DB/key/cache, and JAR hash validated",
+    "Source, wrapper, executable, Windows BAT/macOS-Linux SH and documentation present",
+    "Extracted start-demo.sh launched from a different working directory with spaces/Korean in path",
+    "Packaged demo admin/student login and 48-seat API work",
+    "Extracted start-local.sh uses real time and a separate empty local DB",
+    "Packaged local signup -> file mailbox -> verification -> student/admin login works",
+    "Packaged local numeric policy editing works and demo clock endpoint is absent",
+    "Packaged local account/password/full policy persist across launcher restart"
+  ]
+}

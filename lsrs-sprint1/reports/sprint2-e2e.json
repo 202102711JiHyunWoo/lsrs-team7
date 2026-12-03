@@ -1,0 +1,17 @@
+{
+  "pass": true,
+  "checks": [
+    "US15/16 administrator edits all policy values",
+    "US08/09 booking and real QR image check-in",
+    "US09 successful extension changes displayed and stored end time",
+    "US09 occupied next slot rejects extension without changing end time",
+    "US08 completed reservation remains in readable history",
+    "Sprint1 cancellation regression releases seat and preserves history",
+    "US15/16 invalid policy values and unauthorized edits are rejected",
+    "US13/14 three genuine no-shows lead to one three-day restriction",
+    "US14 restriction expires and a new booking succeeds after three days",
+    "US05 100 real HTTP queries on file H2 each under 500ms with cancellation freshness",
+    "US08 mobile history and administrator policy form fit 390px viewport"
+  ],
+  "pageErrors": []
+}

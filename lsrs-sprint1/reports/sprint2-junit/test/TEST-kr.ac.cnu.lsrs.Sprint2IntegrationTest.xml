@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="kr.ac.cnu.lsrs.Sprint2IntegrationTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-02T07:21:53.543Z" hostname="4e3ca2555405" time="1.97">
+  <properties/>
+  <testcase name="US16_nonPositiveAndFractionalSettingsAreRejected()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.16"/>
+  <testcase name="US09_conflictKeepsOldEndTimeAndChecksOwnOtherReservation()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.039"/>
+  <testcase name="US13_checkedInFutureAndCancelledReservationsNeverBecomeNoShows()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.033"/>
+  <testcase name="US15_sameSettingsAreIdempotentAndStaleVersionsFail()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.012"/>
+  <testcase name="US09_uncheckedCancelledCompletedExpiredAndForeignReservationsCannotExtend()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.032"/>
+  <testcase name="US08_historyIncludesCancelledCompletedAndNoShowButNotOtherUsers()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.307"/>
+  <testcase name="US09_extendThirtyMinutesUpdatesDatabaseAndResponse()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.161"/>
+  <testcase name="US16_studentAndAnonymousCannotEdit()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.142"/>
+  <testcase name="US14_thirdNoShowRestrictsThenExactExpiryAllowsBooking()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.174"/>
+  <testcase name="US11_manuallyCheckedOutIsNotProcessedAgain()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.014"/>
+  <testcase name="US09_restrictedUserCannotExtendExistingCheckedInReservation()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.014"/>
+  <testcase name="US15_invalidThirtyMinuteUnitRollsBack()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.007"/>
+  <testcase name="US09_maximumBoundaryCanBeReachedButNotExceeded()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.017"/>
+  <testcase name="US13_autoCancellationReallyReleasesSeatForOtherStudent()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.152"/>
+  <testcase name="US15_US16_editAllSettingsWithoutModifyingOldReservation()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.152"/>
+  <testcase name="US09_usesCurrentMaximumAfterPolicyChange()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.015"/>
+  <testcase name="US13_deadlineInclusiveAndOneNanosecondAfterDeadlineIsNoShow()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.013"/>
+  <testcase name="US09_extensionMayReachMidnightButNotCrossIt()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.018"/>
+  <testcase name="US11_endTimeCompletesOnlyCurrentUseAndPreservesNextReservation()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.017"/>
+  <testcase name="US16_missingNumericFieldIsRejected()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.142"/>
+  <testcase name="US09_nonMultipleAndMissingMinutesAreRejected()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.151"/>
+  <testcase name="US16_newNoShowUsesCurrentPenaltyAndOriginalDeadline()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.015"/>
+  <testcase name="US13_longGraceNeverKeepsExpiredUnattendedReservationActive()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.012"/>
+  <testcase name="US08_emptyHistoryAndAnonymousAccess()" classname="kr.ac.cnu.lsrs.Sprint2IntegrationTest" time="0.142"/>
+  <system-out><![CDATA[2026-12-02T16:21:53.540+09:00  WARN 190 --- [lsrs-sprint1] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : For test class [kr.ac.cnu.lsrs.Sprint2IntegrationTest], the following 'default' context configuration classes were detected but are currently ignored: kr.ac.cnu.lsrs.IntegrationSupport$TimeConfiguration. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

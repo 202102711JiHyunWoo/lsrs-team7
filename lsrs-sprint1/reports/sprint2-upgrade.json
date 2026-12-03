@@ -1,0 +1,11 @@
+{
+  "pass": true,
+  "checks": [
+    "Created genuine Flyway V1/V2 file database with existing users, hashed password, seat QR, policy and reservation",
+    "V3 upgraded automatically; existing account/password/no-show count/reservation IDs and status preserved",
+    "Existing seat QR signing key remains usable",
+    "Local profile exposes no demo clock endpoint",
+    "Full numeric policy survives restart; old reservation keeps original policy and check-in deadline",
+    "QR image is unchanged after restart"
+  ]
+}

@@ -8,6 +8,7 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: true
+      accept-float-as-int: false
   application:
     name: lsrs-sprint1
   profiles:
@@ -64,4 +65,8 @@ app:
   admin-emails: ${LSRS_ADMIN_EMAILS:}
   initial-policy-mode: ${LSRS_POLICY_MODE:NORMAL}
   polling-seconds: 5
+  lifecycle:
+    enabled: ${LSRS_LIFECYCLE_ENABLED:true}
+    interval-ms: 1000
+    initial-delay-ms: 3000
   demo: false

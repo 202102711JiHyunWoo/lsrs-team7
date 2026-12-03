@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-02T07:21:53.172Z" hostname="4e3ca2555405" time="0.361">
+  <properties/>
+  <testcase name="repetition 1 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.017"/>
+  <testcase name="repetition 2 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.016"/>
+  <testcase name="repetition 3 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.012"/>
+  <testcase name="US15_twoAdministratorsCannotSaveSameVersionTwice()" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.008"/>
+  <testcase name="repetition 1 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.024"/>
+  <testcase name="repetition 2 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.024"/>
+  <testcase name="repetition 3 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.038"/>
+  <testcase name="repetition 1 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.043"/>
+  <testcase name="repetition 2 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.021"/>
+  <testcase name="repetition 3 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.023"/>
+  <testcase name="repetition 1 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.015"/>
+  <testcase name="repetition 2 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.016"/>
+  <testcase name="repetition 3 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.018"/>
+  <testcase name="repetition 1 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.022"/>
+  <testcase name="repetition 2 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.019"/>
+  <testcase name="repetition 3 of 3" classname="kr.ac.cnu.lsrs.Sprint2ConcurrencyTest" time="0.02"/>
+  <system-out><![CDATA[2026-12-02T16:21:53.170+09:00  WARN 190 --- [lsrs-sprint1] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : For test class [kr.ac.cnu.lsrs.Sprint2ConcurrencyTest], the following 'default' context configuration classes were detected but are currently ignored: kr.ac.cnu.lsrs.IntegrationSupport$TimeConfiguration. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

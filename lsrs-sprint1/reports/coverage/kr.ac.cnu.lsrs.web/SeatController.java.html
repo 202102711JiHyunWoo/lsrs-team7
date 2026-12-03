@@ -1,20 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeatController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">lsrs-sprint1</a> &gt; <a href="index.source.html" class="el_package">kr.ac.cnu.lsrs.web</a> &gt; <span class="el_source">SeatController.java</span></div><h1>SeatController.java</h1><pre class="source lang-java linenums">package kr.ac.cnu.lsrs.web;
 import kr.ac.cnu.lsrs.config.CurrentUser;
+import kr.ac.cnu.lsrs.service.BusinessException;
 import kr.ac.cnu.lsrs.service.SeatQueryService;
+import kr.ac.cnu.lsrs.service.TimeRules;
 import kr.ac.cnu.lsrs.web.ApiDtos.SeatsView;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.time.*;
+import java.time.format.DateTimeParseException;
 
 @RestController
 @RequestMapping(&quot;/api/seats&quot;)
 public class SeatController {
     private final SeatQueryService seats;
-<span class="fc" id="L13">    public SeatController(SeatQueryService seats) { this.seats = seats; }</span>
+<span class="fc" id="L16">    public SeatController(SeatQueryService seats) { this.seats = seats; }</span>
     @GetMapping
     public SeatsView query(@AuthenticationPrincipal CurrentUser user, @RequestParam LocalDate date,
-                           @RequestParam LocalTime start, @RequestParam LocalTime end) {
-<span class="fc" id="L17">        return seats.query(user.id(), date, start, end);</span>
+                           @RequestParam LocalTime start, @RequestParam String end) {
+<span class="fc" id="L20">        Instant from = date.atTime(start).atZone(TimeRules.ZONE).toInstant();</span>
+        Instant until;
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (&quot;24:00&quot;.equals(end)) {</span>
+<span class="fc" id="L23">            until = date.plusDays(1).atStartOfDay(TimeRules.ZONE).toInstant();</span>
+        } else {
+            try {
+<span class="fc" id="L26">                until = date.atTime(LocalTime.parse(end)).atZone(TimeRules.ZONE).toInstant();</span>
+<span class="fc" id="L27">            } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L28">                throw BusinessException.bad(&quot;올바른 종료 시각을 선택해 주세요.&quot;);</span>
+<span class="fc" id="L29">            }</span>
+        }
+
+<span class="fc" id="L32">        return seats.query(user.id(), from, until);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -26,6 +26,8 @@ public class Reservation {
     public void checkIn(Instant now) { status = Status.CHECKED_IN; checkedInAt = now; }
     public void complete(Instant now) { status = Status.COMPLETED; completedAt = now; }
     public void cancel() { status = Status.CANCELLED; }
+    public void autoCancel() { status = Status.AUTO_CANCELLED; }
+    public void extendTo(Instant until) { endAt = until; }
     public Long getId() { return id; }
     public AppUser getUser() { return user; }
     public Seat getSeat() { return seat; }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoShowEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">lsrs-sprint1</a> &gt; <a href="index.source.html" class="el_package">kr.ac.cnu.lsrs.domain</a> &gt; <span class="el_source">NoShowEvent.java</span></div><h1>NoShowEvent.java</h1><pre class="source lang-java linenums">package kr.ac.cnu.lsrs.domain;
+
+import jakarta.persistence.*;
+import java.time.Instant;
+
+/** One immutable audit record per reservation; committed with the state and penalty. */
+@Entity @Table(name = &quot;no_show_event&quot;)
+public class NoShowEvent {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;reservation_id&quot;, unique = true) private Reservation reservation;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;policy_version_id&quot;) private PolicyVersion policy;
+    @Column(name = &quot;occurred_at&quot;, nullable = false) private Instant occurredAt;
+    @Column(name = &quot;cumulative_count&quot;, nullable = false) private int cumulativeCount;
+    @Column(name = &quot;restricted_until&quot;) private Instant restrictedUntil;
+<span class="fc" id="L17">    protected NoShowEvent() { }</span>
+<span class="fc" id="L18">    public NoShowEvent(Reservation reservation, PolicyVersion policy, Instant now, AppUser user) {</span>
+<span class="fc" id="L19">        this.reservation = reservation; this.policy = policy; occurredAt = now;</span>
+<span class="fc" id="L20">        cumulativeCount = user.getNoShowCount(); restrictedUntil = user.getRestrictedUntil();</span>
+<span class="fc" id="L21">    }</span>
+<span class="nc" id="L22">    public Long getId() { return id; }</span>
+<span class="nc" id="L23">    public Reservation getReservation() { return reservation; }</span>
+<span class="nc" id="L24">    public PolicyVersion getPolicy() { return policy; }</span>
+<span class="nc" id="L25">    public Instant getOccurredAt() { return occurredAt; }</span>
+<span class="fc" id="L26">    public int getCumulativeCount() { return cumulativeCount; }</span>
+<span class="nc" id="L27">    public Instant getRestrictedUntil() { return restrictedUntil; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

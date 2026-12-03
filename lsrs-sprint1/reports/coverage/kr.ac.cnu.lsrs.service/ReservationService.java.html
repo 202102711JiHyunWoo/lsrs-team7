@@ -67,15 +67,55 @@ public class ReservationService {
 <span class="fc" id="L67">        reservation.complete(clock.instant());</span>
 <span class="fc" id="L68">        return ReservationView.of(reservation);</span>
     }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ReservationView cancel(long userId, long reservationId) {
+<span class="fc" id="L73">        Reservation reservation = lockOwned(userId, reservationId);</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (reservation.getStatus() == Reservation.Status.CANCELLED)</span>
+<span class="nc" id="L75">            return ReservationView.of(reservation);</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        if (reservation.getStatus() != Reservation.Status.RESERVED)</span>
+<span class="nc" id="L77">            throw BusinessException.conflict(&quot;INVALID_RESERVATION_STATE&quot;, &quot;입실 대기 중인 본인 예약만 취소할 수 있습니다. 이용 중이면 퇴실 기능을 사용해 주세요.&quot;);</span>
+<span class="fc" id="L78">        Instant now = clock.instant();</span>
+<span class="pc bpc" id="L79" title="2 of 4 branches missed.">        if (now.isAfter(reservation.getCheckInDeadlineAt()) || !now.isBefore(reservation.getEndAt()))</span>
+<span class="nc" id="L80">            throw BusinessException.conflict(&quot;CANCELLATION_EXPIRED&quot;, &quot;입실 기한이 지난 예약은 취소할 수 없습니다.&quot;);</span>
+<span class="fc" id="L81">        reservation.cancel();</span>
+<span class="fc" id="L82">        return ReservationView.of(reservation);</span>
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ReservationView extend(long userId, long reservationId, ExtensionRequest request) {
+<span class="fc" id="L87">        Reservation reservation = lockOwned(userId, reservationId);</span>
+<span class="fc" id="L88">        Instant now = clock.instant();</span>
+<span class="fc" id="L89">        AppUser user = reservation.getUser();</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (user.isRestricted(now))</span>
+<span class="fc" id="L91">            throw new BusinessException(HttpStatus.CONFLICT, &quot;RESERVATION_RESTRICTED&quot;, &quot;예약 제한 기간에는 연장할 수 없습니다.&quot;, Map.of(&quot;restrictedUntil&quot;, user.getRestrictedUntil().toString()));</span>
+<span class="fc bfc" id="L92" title="All 4 branches covered.">        if (reservation.getStatus() != Reservation.Status.CHECKED_IN || !now.isBefore(reservation.getEndAt()))</span>
+<span class="fc" id="L93">            throw BusinessException.conflict(&quot;INVALID_RESERVATION_STATE&quot;, &quot;종료 시각 전인 본인의 이용 중 예약만 연장할 수 있습니다.&quot;);</span>
+<span class="fc" id="L94">        Integer minutes = request.additionalMinutes();</span>
+<span class="pc bpc" id="L95" title="4 of 8 branches missed.">        if (minutes == null || minutes &lt; 30 || minutes &gt; 1440 || minutes % 30 != 0)</span>
+<span class="nc" id="L96">            throw BusinessException.bad(&quot;연장 시간은 30분 단위로 입력해 주세요.&quot;);</span>
+<span class="fc" id="L97">        PolicyVersion policy = policies.currentEntity();</span>
+<span class="fc" id="L98">        Instant until = reservation.getEndAt().plusSeconds(minutes * 60L);</span>
+<span class="fc" id="L99">        TimeRules.validate(reservation.getStartAt(), until, policy.getReservationUnitMinutes());</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (Duration.between(reservation.getStartAt(), until).toMinutes() &gt; policy.getMaxMinutes())</span>
+<span class="fc" id="L101">            throw BusinessException.bad(&quot;현재 정책에서 총 이용 시간은 최대 &quot; + policy.getMaxMinutes() + &quot;분입니다.&quot;);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (reservations.countExtensionConflicts(reservationId, userId, reservation.getSeat().getId(),</span>
+<span class="fc" id="L103">                reservation.getEndAt(), until, ACTIVE) &gt; 0)</span>
+<span class="fc" id="L104">            throw BusinessException.conflict(&quot;RESERVATION_CONFLICT&quot;, &quot;추가 시간대에 좌석 또는 본인의 다른 예약이 있습니다. 기존 종료 시간은 유지됩니다.&quot;);</span>
+<span class="fc" id="L105">        reservation.extendTo(until);</span>
+<span class="fc" id="L106">        return ReservationView.of(reservation);</span>
+    }
+
     @Transactional(readOnly = true)
     public List&lt;ReservationView&gt; mine(long userId) {
-<span class="fc" id="L72">        return reservations.findByUserIdOrderByStartAtDescIdDesc(userId).stream().map(ReservationView::of).toList();</span>
+<span class="fc" id="L111">        return reservations.findByUserIdOrderByStartAtDescIdDesc(userId).stream().map(ReservationView::of).toList();</span>
     }
+
     @Transactional(readOnly = true)
     public ReservationView detail(long userId, long reservationId) {
-<span class="fc" id="L76">        Reservation reservation = reservations.findById(reservationId).orElseThrow(BusinessException::missing);</span>
-<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (reservation.getUser().getId() != userId) throw BusinessException.forbidden(&quot;본인의 예약만 조회할 수 있습니다.&quot;);</span>
-<span class="nc" id="L78">        return ReservationView.of(reservation);</span>
+<span class="fc" id="L116">        Reservation reservation = reservations.findById(reservationId).orElseThrow(BusinessException::missing);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (reservation.getUser().getId() != userId) throw BusinessException.forbidden(&quot;본인의 예약만 조회할 수 있습니다.&quot;);</span>
+<span class="fc" id="L118">        return ReservationView.of(reservation);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

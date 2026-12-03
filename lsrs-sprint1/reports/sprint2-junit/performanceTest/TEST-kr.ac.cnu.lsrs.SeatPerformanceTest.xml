@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="kr.ac.cnu.lsrs.SeatPerformanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-02T07:22:05.567Z" hostname="4e3ca2555405" time="23.086">
+  <properties/>
+  <testcase name="US05_oneHundredRequestsEachUnder500msAndAlwaysFresh()" classname="kr.ac.cnu.lsrs.SeatPerformanceTest" time="23.086"/>
+  <system-out><![CDATA[16:21:58.119 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [kr.ac.cnu.lsrs.SeatPerformanceTest]: SeatPerformanceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:21:58.255 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration kr.ac.cnu.lsrs.LsrsApplication for test class kr.ac.cnu.lsrs.SeatPerformanceTest
+16:21:58.354 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [kr.ac.cnu.lsrs.SeatPerformanceTest]: SeatPerformanceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:21:58.359 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration kr.ac.cnu.lsrs.LsrsApplication for test class kr.ac.cnu.lsrs.SeatPerformanceTest
+16:21:58.360 [Test worker] WARN org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- For test class [kr.ac.cnu.lsrs.SeatPerformanceTest], the following 'default' context configuration classes were detected but are currently ignored: kr.ac.cnu.lsrs.IntegrationSupport$TimeConfiguration. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-02T16:22:00.860+09:00  WARN 534 --- [lsrs-sprint1] [    Test worker] o.f.c.internal.database.base.Database    : Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+Java=21.0.13.1; OS=Linux amd64; processors=9; maxHeap=805306368; data=48 seats/48 users/336 reservations; warmup=20; requests=100; real MVC/JWT/JPA/in-memory H2; sequential; scheduler disabled
+p50=6.614 ms; p95=9.217 ms; max=13.924 ms; threshold=500 ms EACH; freshness checks=100; pass=true
+
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+]]></system-err>
+</testsuite>

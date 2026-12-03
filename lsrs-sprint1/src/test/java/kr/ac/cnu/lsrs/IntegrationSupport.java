@@ -28,6 +28,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public abstract class IntegrationSupport {
     public static final String PASSWORD = "Example123!";
     private static final String HASH = new BCryptPasswordEncoder(11).encode(PASSWORD);
+    @Autowired protected NoShowEventRepository noShowEvents;
+    @Autowired protected ReservationLifecycleService lifecycle;
     @Autowired protected MockMvc mvc;
     @Autowired protected ObjectMapper json;
     @Autowired protected AppUserRepository users;
@@ -49,7 +51,7 @@ public abstract class IntegrationSupport {
     @BeforeEach
     void resetDatabaseAndClock() throws Exception {
         clock.set(Instant.parse("2026-11-14T01:00:00Z"));
-        reservations.deleteAllInBatch(); verifications.deleteAllInBatch(); users.deleteAllInBatch(); policyRows.deleteAllInBatch();
+        noShowEvents.deleteAllInBatch(); reservations.deleteAllInBatch(); verifications.deleteAllInBatch(); users.deleteAllInBatch(); policyRows.deleteAllInBatch();
         policyRows.saveAndFlush(new PolicyVersion(1, PolicyVersion.Mode.NORMAL, clock.instant()));
         Path directory = Path.of(mailboxDirectory);
         if (Files.exists(directory)) try (var paths = Files.list(directory)) { for (Path path : paths.toList()) Files.delete(path); }

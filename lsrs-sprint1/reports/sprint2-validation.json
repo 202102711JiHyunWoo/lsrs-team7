@@ -1,0 +1,40 @@
+{
+  "baseCommit": "0538e5b94daa249e37b427abbe5d5b1d056dbca0",
+  "validationDate": "2026-12-02",
+  "testResults": {
+    "test": {
+      "tests": 132,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "performanceTest": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "browserSprint1Checks": 12,
+  "browserSprint2Checks": 11,
+  "migrationChecks": 6,
+  "httpPerformance": {
+    "requests": 100,
+    "warmup": 10,
+    "database": "real file H2; disposable demo data; 48 seats",
+    "transport": "real loopback HTTP including JWT/MVC/JPA",
+    "p50": 5.612730000000738,
+    "p95": 7.103392999999414,
+    "max": 8.790885999998864,
+    "thresholdEachMs": 500,
+    "pass": true
+  },
+  "preservedMigrationSha256": {
+    "V1__sprint1_schema.sql": "da8eddd7d194bd017a8d342b7ccb773460e7348d5b3046657948500e7a6d1855",
+    "V2__allow_user_cancellation.sql": "d08dbb81d3490606840c7e8fae4e7cf251afbea6f725fcbc12f4a575166c9c07"
+  },
+  "jarSha256": "bb76774831d2f038739cafa2b44edcb62711782126e757a51c57a27b0605d412",
+  "githubWritesPerformed": false,
+  "packageSmokeChecks": 8,
+  "packagedJarLaunchVerified": true
+}

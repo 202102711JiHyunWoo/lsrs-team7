@@ -29,15 +29,21 @@ public class PolicyVersion {
 <span class="fc" id="L29">        next.noShowThreshold = noShowThreshold; next.restrictionDays = restrictionDays;</span>
 <span class="fc" id="L30">        return next;</span>
     }
-<span class="fc" id="L32">    public Long getId() { return id; }</span>
-<span class="fc" id="L33">    public long getVersionNo() { return versionNo; }</span>
-<span class="fc" id="L34">    public Mode getMode() { return mode; }</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">    public int getMaxMinutes() { return mode == Mode.EXAM ? examMaxMinutes : normalMaxMinutes; }</span>
-<span class="fc" id="L36">    public int getNormalMaxMinutes() { return normalMaxMinutes; }</span>
-<span class="fc" id="L37">    public int getExamMaxMinutes() { return examMaxMinutes; }</span>
-<span class="fc" id="L38">    public int getGraceMinutes() { return graceMinutes; }</span>
-<span class="fc" id="L39">    public int getReservationUnitMinutes() { return reservationUnitMinutes; }</span>
-<span class="fc" id="L40">    public int getNoShowThreshold() { return noShowThreshold; }</span>
-<span class="fc" id="L41">    public int getRestrictionDays() { return restrictionDays; }</span>
+    public PolicyVersion nextSettings(Mode mode, int normal, int exam, int grace, int threshold, int days, Instant now) {
+<span class="fc" id="L33">        PolicyVersion next = nextMode(mode, now);</span>
+<span class="fc" id="L34">        next.normalMaxMinutes = normal; next.examMaxMinutes = exam; next.graceMinutes = grace;</span>
+<span class="fc" id="L35">        next.noShowThreshold = threshold; next.restrictionDays = days;</span>
+<span class="fc" id="L36">        return next;</span>
+    }
+<span class="fc" id="L38">    public Long getId() { return id; }</span>
+<span class="fc" id="L39">    public long getVersionNo() { return versionNo; }</span>
+<span class="fc" id="L40">    public Mode getMode() { return mode; }</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">    public int getMaxMinutes() { return mode == Mode.EXAM ? examMaxMinutes : normalMaxMinutes; }</span>
+<span class="fc" id="L42">    public int getNormalMaxMinutes() { return normalMaxMinutes; }</span>
+<span class="fc" id="L43">    public int getExamMaxMinutes() { return examMaxMinutes; }</span>
+<span class="fc" id="L44">    public int getGraceMinutes() { return graceMinutes; }</span>
+<span class="fc" id="L45">    public int getReservationUnitMinutes() { return reservationUnitMinutes; }</span>
+<span class="fc" id="L46">    public int getNoShowThreshold() { return noShowThreshold; }</span>
+<span class="fc" id="L47">    public int getRestrictionDays() { return restrictionDays; }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

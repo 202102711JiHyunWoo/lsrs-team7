@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReservationLifecycleService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">lsrs-sprint1</a> &gt; <a href="index.source.html" class="el_package">kr.ac.cnu.lsrs.service</a> &gt; <span class="el_source">ReservationLifecycleService.java</span></div><h1>ReservationLifecycleService.java</h1><pre class="source lang-java linenums">package kr.ac.cnu.lsrs.service;
+
+import kr.ac.cnu.lsrs.repository.ReservationRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.slf4j.*;
+import java.time.Clock;
+
+@Service
+public class ReservationLifecycleService {
+<span class="fc" id="L11">    private static final Logger LOG = LoggerFactory.getLogger(ReservationLifecycleService.class);</span>
+    private final ReservationRepository reservations;
+    private final ReservationLifecycleWorker worker;
+    private final Clock clock;
+<span class="fc" id="L15">    public ReservationLifecycleService(ReservationRepository reservations, ReservationLifecycleWorker worker, Clock clock) {</span>
+<span class="fc" id="L16">        this.reservations = reservations; this.worker = worker; this.clock = clock;</span>
+<span class="fc" id="L17">    }</span>
+    /** Bounded scan, independent transactions: a failed row cannot roll back other users. */
+    public int processDueReservations() {
+<span class="fc" id="L20">        int changed = 0;</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (long id : reservations.findDueIds(clock.instant(), PageRequest.of(0, 200))) {</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">            try { if (worker.processOne(id)) changed++; }</span>
+<span class="pc" id="L23">            catch (RuntimeException error) { LOG.error(&quot;Reservation lifecycle failed for id={}; retry next cycle&quot;, id, error); }</span>
+<span class="fc" id="L24">        }</span>
+<span class="fc" id="L25">        return changed;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

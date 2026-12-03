@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReservationLifecycleWorker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">lsrs-sprint1</a> &gt; <a href="index.source.html" class="el_package">kr.ac.cnu.lsrs.service</a> &gt; <span class="el_source">ReservationLifecycleWorker.java</span></div><h1>ReservationLifecycleWorker.java</h1><pre class="source lang-java linenums">package kr.ac.cnu.lsrs.service;
+
+import kr.ac.cnu.lsrs.domain.*;
+import kr.ac.cnu.lsrs.repository.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.*;
+import java.time.*;
+
+@Service
+public class ReservationLifecycleWorker {
+    private final AppUserRepository users;
+    private final SeatRepository seats;
+    private final ReservationRepository reservations;
+    private final NoShowEventRepository events;
+    private final PolicyService policies;
+    private final Clock clock;
+    public ReservationLifecycleWorker(AppUserRepository users, SeatRepository seats,
+<span class="fc" id="L18">            ReservationRepository reservations, NoShowEventRepository events, PolicyService policies, Clock clock) {</span>
+<span class="fc" id="L19">        this.users = users; this.seats = seats; this.reservations = reservations;</span>
+<span class="fc" id="L20">        this.events = events; this.policies = policies; this.clock = clock;</span>
+<span class="fc" id="L21">    }</span>
+    /** Same lock order as booking/check-in/extension: user -&gt; seat -&gt; reservation. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    public boolean processOne(long id) {
+<span class="fc" id="L25">        var ref = reservations.ownerReference(id).orElse(null);</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        if (ref == null) return false;</span>
+<span class="fc" id="L27">        AppUser user = users.findLockedById(ref.getUserId()).orElseThrow();</span>
+<span class="fc" id="L28">        seats.findLockedById(ref.getSeatId()).orElseThrow();</span>
+<span class="fc" id="L29">        Reservation reservation = reservations.findLockedById(id).orElseThrow();</span>
+<span class="fc" id="L30">        Instant now = clock.instant();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (reservation.getStatus() == Reservation.Status.RESERVED &amp;&amp;</span>
+<span class="fc bfc" id="L32" title="All 4 branches covered.">                (now.isAfter(reservation.getCheckInDeadlineAt()) || !now.isBefore(reservation.getEndAt()))) {</span>
+<span class="fc" id="L33">            PolicyVersion policy = policies.currentEntity();</span>
+<span class="fc" id="L34">            reservation.autoCancel();</span>
+<span class="fc" id="L35">            user.recordNoShow(now, policy.getNoShowThreshold(), policy.getRestrictionDays());</span>
+<span class="fc" id="L36">            events.saveAndFlush(new NoShowEvent(reservation, policy, now, user));</span>
+<span class="fc" id="L37">            return true;</span>
+        }
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (reservation.getStatus() == Reservation.Status.CHECKED_IN &amp;&amp; !now.isBefore(reservation.getEndAt())) {</span>
+<span class="fc" id="L40">            reservation.complete(reservation.getEndAt());</span>
+<span class="fc" id="L41">            return true;</span>
+        }
+<span class="fc" id="L43">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,2 @@
+Java=21.0.13; OS=Windows 11 amd64; processors=6; maxHeap=805306368; data=48 seats/48 users/336 reservations; warmup=20; requests=100; real MVC/JWT/JPA/in-memory H2; sequential; scheduler disabled
+p50=14.955 ms; p95=19.622 ms; max=61.648 ms; threshold=500 ms EACH; freshness checks=100; pass=true

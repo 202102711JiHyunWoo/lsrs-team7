@@ -33,6 +33,13 @@ public class AppUser {
         this.role = role; this.status = Status.PENDING; this.createdAt = now;
     }
     public void activate() { status = Status.ACTIVE; }
+    public void recordNoShow(Instant now, int threshold, int restrictionDays) {
+        noShowCount++;
+        if (noShowCount >= threshold) {
+            Instant until = now.plusSeconds(restrictionDays * 86400L);
+            if (restrictedUntil == null || until.isAfter(restrictedUntil)) restrictedUntil = until;
+        }
+    }
     public void restrictUntil(Instant until) { restrictedUntil = until; }
     public boolean isRestricted(Instant now) { return restrictedUntil != null && now.isBefore(restrictedUntil); }
     public Long getId() { return id; }

@@ -17,6 +17,11 @@ public class ReservationController {
     public ResponseEntity<ReservationView> reserve(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody ReservationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(reservations.reserve(user.id(), request));
     }
+    @PatchMapping("/reservations/{id}/extension")
+    public ReservationView extend(@AuthenticationPrincipal CurrentUser user, @PathVariable long id,
+            @Valid @RequestBody ExtensionRequest request) {
+        return reservations.extend(user.id(), id, request);
+    }
     @GetMapping("/me/reservations")
     public List<ReservationView> mine(@AuthenticationPrincipal CurrentUser user) { return reservations.mine(user.id()); }
     @GetMapping("/reservations/{id}")

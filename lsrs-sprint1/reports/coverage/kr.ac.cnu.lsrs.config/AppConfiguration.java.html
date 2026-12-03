@@ -9,7 +9,7 @@ import java.time.*;
 <span class="fc" id="L9">public class AppConfiguration {</span>
     @Bean Clock appClock(@Value(&quot;${app.fixed-time:}&quot;) String fixedTime,
                          @Value(&quot;${app.demo:false}&quot;) boolean demo) {
-<span class="pc bpc" id="L12" title="3 of 4 branches missed.">        if (demo &amp;&amp; !fixedTime.isBlank()) return Clock.fixed(OffsetDateTime.parse(fixedTime).toInstant(), ZoneOffset.UTC);</span>
+<span class="pc bpc" id="L12" title="3 of 4 branches missed.">        if (demo &amp;&amp; !fixedTime.isBlank()) return new DemoClock(OffsetDateTime.parse(fixedTime).toInstant());</span>
 <span class="fc" id="L13">        return Clock.systemUTC();</span>
     }
 <span class="fc" id="L15">    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(11); }</span>

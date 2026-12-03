@@ -25,6 +25,7 @@
   </section>
   <section id="student-workspace" hidden>
     <div class="policy-strip"><span class="policy-mode" id="policy-mode">운영 정책 확인 중</span><span>최대 <strong id="policy-max">—</strong></span><span><strong id="policy-unit">30분</strong> 단위 예약</span><span>예약 시작 후 <strong id="policy-grace">15분</strong> 안에 체크인</span></div>
+    <div id="restriction-notice" class="notice" role="status" hidden></div>
     <div class="workspace-layout">
       <div class="workspace-main">
         <section class="panel filter-panel" aria-labelledby="time-title"><div class="section-heading"><h2 id="time-title">언제 이용하시나요?</h2><span class="step-number">01</span></div><form id="time-form" class="time-form"><label>이용 날짜<input id="date" name="date" type="date" required></label><label>시작 시간<select id="start-time" name="start" required></select></label><span class="range-dash" aria-hidden="true">—</span><label>종료 시간<select id="end-time" name="end" required></select></label><button class="button button-dark" id="query-button" type="submit">좌석 조회 <span aria-hidden="true">↗</span></button></form><p class="field-hint" id="time-hint">날짜와 시간을 선택한 뒤 좌석 현황을 확인해 주세요.</p></section>
@@ -37,7 +38,21 @@
     </div>
   </section>
   <section id="admin-workspace" hidden>
-    <div class="admin-layout"><section class="panel"><p class="eyebrow">LIBRARY OPERATIONS</p><h2>현재 운영 정책</h2><p class="section-description">이용자에게 안내하는 정책과 예약 검증에 같은 기준을 적용합니다.</p><dl class="admin-metrics"><div><dt>평상시 최대 이용</dt><dd>4<span>시간</span></dd></div><div><dt>시험기간 최대 이용</dt><dd>3<span>시간</span></dd></div><div><dt>입실 유예</dt><dd>15<span>분</span></dd></div></dl><form id="policy-form" class="policy-form"><label>적용 기간<select id="admin-mode"><option value="NORMAL">평상시 · 최대 4시간</option><option value="EXAM">시험기간 · 최대 3시간</option></select></label><button type="submit" class="button button-primary">적용 기간 변경</button></form><p class="field-hint">기존 예약의 체크인 기한은 유지됩니다. 변경한 기간은 새 예약에 적용됩니다.</p><p id="policy-message" role="status" class="field-hint"></p></section>
+    <div class="admin-layout"><section class="panel"><p class="eyebrow">LIBRARY OPERATIONS</p><h2>운영 정책 설정</h2><p class="section-description">저장된 정책은 새 예약·연장에 적용됩니다. 기존 예약의 체크인 기한은 유지되고, 새 노쇼 제재에는 확정 당시 정책이 적용됩니다.</p>
+      <form id="policy-form" class="policy-form policy-fields">
+        <label>적용 기간<select id="admin-mode"><option value="NORMAL">평상시</option><option value="EXAM">시험기간</option></select></label>
+        <label>평상시 최대 이용 (분)<input id="admin-normal" type="number" min="30" max="1440" step="30" required></label>
+        <label>시험기간 최대 이용 (분)<input id="admin-exam" type="number" min="30" max="1440" step="30" required></label>
+        <label>입실 유예시간 (분)<input id="admin-grace" type="number" min="1" max="1440" step="1" required></label>
+        <label>노쇼 제재 기준 (누적 횟수)<input id="admin-threshold" type="number" min="1" max="100" step="1" required></label>
+        <label>예약 제한 기간 (일)<input id="admin-days" type="number" min="1" max="365" step="1" required></label>
+        <button type="submit" class="button button-primary">운영 정책 저장</button>
+      </form><p id="policy-version" class="field-hint"></p><p id="policy-message" role="status" class="field-hint"></p>
+      <section id="demo-clock-controls" class="demo-clock-controls" hidden><h3>시연 시간 이동</h3><p class="field-hint">데모 전용입니다. 시간을 앞으로 이동하고 노쇼·이용 종료를 처리합니다. 운영 정책과 예약은 유지됩니다.</p>
+        <label>이동할 시간<select id="demo-advance-minutes"><option value="1">1분</option><option value="16">16분 (기본 노쇼 기한 초과)</option><option value="30">30분</option><option value="60">1시간</option><option value="4320">3일 (기본 제재 기간)</option></select></label>
+        <button id="demo-advance" type="button" class="button button-secondary">시연 시각 앞으로 이동</button><p id="demo-clock-message" role="status" class="field-hint"></p>
+      </section>
+    </section>
     <section class="panel qr-admin-panel"><p class="eyebrow">SEAT CHECK-IN</p><h2>좌석 QR 안내</h2><p class="section-description">좌석에 부착할 QR을 내려받거나 인쇄하세요.</p><label class="qr-seat-select">좌석 선택<select id="qr-seat-select"></select></label><div id="qr-preview" class="qr-preview"><p>좌석을 선택해 주세요.</p></div><div class="qr-actions"><button class="button button-secondary" id="download-qr">PNG 내려받기</button><button class="button button-subtle" id="print-qr">QR 인쇄</button></div></section></div>
   </section>
   <footer class="page-footer"><span>LSRS <span aria-hidden="true">/</span> Library Seat Reservation System</span><span>함께 쓰는 공간, 필요한 만큼 이용해요.</span></footer>

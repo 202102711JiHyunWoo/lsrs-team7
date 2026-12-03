@@ -22,10 +22,12 @@ public class CheckInService {
 <span class="fc" id="L22">        Instant now = clock.instant();</span>
 <span class="fc bfc" id="L23" title="All 2 branches covered.">        if (now.isBefore(reservation.getStartAt()))</span>
 <span class="fc" id="L24">            throw BusinessException.conflict(&quot;CHECKIN_NOT_STARTED&quot;, &quot;예약 시작 시각부터 체크인할 수 있습니다.&quot;);</span>
-<span class="pc bpc" id="L25" title="1 of 4 branches missed.">        if (now.isAfter(reservation.getCheckInDeadlineAt()) || !now.isBefore(reservation.getEndAt()))</span>
-<span class="fc" id="L26">            throw BusinessException.conflict(&quot;CHECKIN_EXPIRED&quot;, &quot;체크인 기한이 지났습니다.&quot;);</span>
-<span class="fc" id="L27">        reservation.checkIn(now);</span>
-<span class="fc" id="L28">        return ReservationView.of(reservation);</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        if (!now.isBefore(reservation.getEndAt()))</span>
+<span class="nc" id="L26">            throw BusinessException.conflict(&quot;CHECKIN_EXPIRED&quot;, &quot;예약 이용 종료 시각이 지나 체크인할 수 없습니다.&quot;);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (now.isAfter(reservation.getCheckInDeadlineAt()))</span>
+<span class="fc" id="L28">            throw BusinessException.conflict(&quot;CHECKIN_EXPIRED&quot;, &quot;입실 유예시간(&quot; + reservation.getPolicy().getGraceMinutes() + &quot;분)이 지나 체크인할 수 없습니다.&quot;);</span>
+<span class="fc" id="L29">        reservation.checkIn(now);</span>
+<span class="fc" id="L30">        return ReservationView.of(reservation);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
