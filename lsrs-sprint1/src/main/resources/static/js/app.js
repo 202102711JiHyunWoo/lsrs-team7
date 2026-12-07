@@ -35,6 +35,13 @@
     const end = timeOf(reservation.endAt);
     return end === '00:00' && dateOf(reservation.startAt) !== dateOf(reservation.endAt) ? '24:00' : end;
   }
+  function checkInDeadlineText(reservation) {
+    // The grace deadline is inclusive, but the reservation end is exclusive.
+    if (Date.parse(reservation.checkInDeadlineAt) >= Date.parse(reservation.endAt)) {
+      return `${reservationEndTime(reservation)} 전에 체크인해 주세요`;
+    }
+    return `${timeOf(reservation.checkInDeadlineAt)}까지 체크인해 주세요`;
+  }
   function dateLabel(value) {
     return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' })
       .format(new Date(value));
@@ -275,7 +282,7 @@
       card.append(header, element('p', '', `${dateLabel(reservation.startAt)} · ${zoneNames[reservation.zone]}`),
         element('p', 'reservation-time', `${timeOf(reservation.startAt)} – ${reservationEndTime(reservation)}`));
       if (reservation.status === 'RESERVED') {
-        card.append(element('p', 'deadline', `${timeOf(reservation.checkInDeadlineAt)}까지 체크인해 주세요`));
+        card.append(element('p', 'deadline', checkInDeadlineText(reservation)));
         const button = element('button', 'button button-secondary button-full', 'QR 체크인'); button.type = 'button';
         button.addEventListener('click', () => openCheckIn(reservation)); card.append(button);
         const cancelButton = element('button', 'button button-subtle button-full', '예약 취소');
@@ -360,9 +367,12 @@
   function confirmReservation() {
     if (!state.selected || !state.loaded || state.dirty) return;
     const seat = state.selected, query = { ...state.query }, version = state.policy.versionNo;
-    confirmation(`${seat.code} 좌석을 예약할까요?`, `${zoneNames[seat.zone]}\n${dateLabel(`${query.date}T12:00:00+09:00`)} ${query.start} – ${query.end}\n도착 후 예약 시작 시각부터 ${state.policy.graceMinutes}분 안에 체크인해 주세요.`, '예약 확정', async () => {
+    const startAt = reservationDateTime(query.date, query.start), endAt = reservationDateTime(query.date, query.end);
+    const checkInDeadlineAt = new Date(Date.parse(startAt) + state.policy.graceMinutes * 60000).toISOString();
+    const checkInHint = checkInDeadlineText({ startAt, endAt, checkInDeadlineAt });
+    confirmation(`${seat.code} 좌석을 예약할까요?`, `${zoneNames[seat.zone]}\n${dateLabel(`${query.date}T12:00:00+09:00`)} ${query.start} – ${query.end}\n예약 시작 시각부터 ${checkInHint}.`, '예약 확정', async () => {
       await api('/api/reservations', { method: 'POST', body: { seatId: seat.id,
-        startAt: reservationDateTime(query.date, query.start), endAt: reservationDateTime(query.date, query.end), policyVersion: version } });
+        startAt, endAt, policyVersion: version } });
       $('#confirm-dialog').close(); state.selected = null;
       toast(`${seat.code} 좌석 예약이 완료되었어요.`); await refreshData(true);
     });
@@ -416,7 +426,7 @@
   function openCheckIn(reservation) {
     stopCamera(); state.checkin = reservation; state.scanBusy = false; $('#qr-file').value = '';
     $('#checkin-title').textContent = `${reservation.seatCode} 좌석에 도착하셨나요?`;
-    $('#checkin-description').textContent = `${timeOf(reservation.startAt)} – ${reservationEndTime(reservation)} · ${timeOf(reservation.checkInDeadlineAt)}까지 체크인`;
+    $('#checkin-description').textContent = `${timeOf(reservation.startAt)} – ${reservationEndTime(reservation)} · ${checkInDeadlineText(reservation)}`;
     showMessage($('#checkin-message'), ''); $('#checkin-dialog').showModal();
   }
   async function submitQr(payload) {

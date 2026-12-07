@@ -5,7 +5,8 @@
   "description": "Optional browser verification for the Java LSRS application",
   "scripts": {
     "test:e2e": "node scripts/e2e.cjs",
-    "test:e2e:sprint2": "node scripts/sprint2-e2e.cjs"
+    "test:e2e:sprint2": "node scripts/sprint2-e2e.cjs",
+    "test:e2e:checkin-deadline": "node scripts/checkin-deadline-e2e.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -148,6 +148,20 @@ class Sprint2IntegrationTest extends IntegrationSupport {
         var u=firstUser();var r=bookNow(u,seat(0));clock.set(r.endAt());lifecycle.processDueReservations();
         assertThat(stored(r).getStatus()).isEqualTo(Reservation.Status.AUTO_CANCELLED);
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints = {30, 180})
+    void US16_checkInAtEndIsRejectedEvenWhenGraceHasNotExpired(int grace) {
+        var a=admin(); policies.update(a.getId(),settings(1,240,180,grace,3,3));
+        var u=firstUser(); var s=seat(0);
+        var r=reservationService.reserve(u.getId(),request(s,"2026-11-14T10:00:00+09:00","2026-11-14T10:30:00+09:00"));
+        assertThat(r.checkInDeadlineAt()).isEqualTo(r.startAt().plusSeconds(grace*60L));
+        clock.set(r.endAt());
+        assertThatThrownBy(()->checkInService.checkIn(u.getId(),r.id(),qr.token(s.getCode())))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("종료 시각");
+        lifecycle.processDueReservations();
+        assertThat(stored(r).getStatus()).isEqualTo(Reservation.Status.AUTO_CANCELLED);
+        assertThat(stored(u).getNoShowCount()).isEqualTo(1);
+    }
     @Test void US08_historyIncludesCancelledCompletedAndNoShowButNotOtherUsers() throws Exception {
         var u=firstUser();var r=bookNow(u,seat(0));reservationService.cancel(u.getId(),r.id());
         var done=checkIn(u,seat(0));reservationService.checkOut(u.getId(),done.id());
