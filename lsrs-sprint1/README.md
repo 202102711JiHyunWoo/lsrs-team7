@@ -54,6 +54,9 @@ macOS/Linux는 `bash ./gradlew clean test performanceTest bootJar`.
 Gradle 8.14.3과 의존성 최초 다운로드에는 인터넷이 필요합니다. 실행 파일만 실행할 때는 Gradle/Node.js가 필요 없습니다.
 
 테스트 보고서: `build/reports/tests/test/index.html`, 성능 보고서: `build/reports/tests/performanceTest/index.html`.
+US-05는 다른 학생의 조회에서 예약됨 → 사용 중 → 예약 가능 → 재예약 상태와 예약 가능 여부를 검증합니다.
+측정 CSV에는 요청별 예상·실제 상태, 응답 시간, 통과 여부와 실패 사유가 기록됩니다. 요약에는 실행 시각, 기준 커밋, 측정 건수와 실패 단계가 포함됩니다.
+새 실행을 시작하면 이전 통과 결과를 무효화하며, 준비·상태 검사·응답 시간 검사 실패도 실패 보고서로 남깁니다. `PASSED`이고 측정 100건이 완료된 결과만 통과로 판단합니다.
 검증 때 저장한 결과는 `reports/sprint2-*` 및 `reports/sprint2-tests/`를 확인하세요.
 기존 `docs/SPRINT1_*`, 과거 보고서는 Sprint 1 기록입니다. Sprint 2 결과는 `docs/SPRINT2_TEST_REPORT.md`를 기준으로 봅니다.
 
@@ -66,6 +69,7 @@ npm ci
 npx playwright install chromium
 npm run test:e2e
 npm run test:e2e:sprint2
+npm run test:performance-report
 ```
 
 기존 개인 DB를 열거나 삭제하지 않고 임시 DB로 실행합니다. 이미 설치한 Chrome을 쓰려면 환경변수 `LSRS_BROWSER_EXECUTABLE`에 실행 파일 경로를 지정할 수 있습니다.

@@ -6,7 +6,8 @@
   "scripts": {
     "test:e2e": "node scripts/e2e.cjs",
     "test:e2e:sprint2": "node scripts/sprint2-e2e.cjs",
-    "test:e2e:checkin-deadline": "node scripts/checkin-deadline-e2e.cjs"
+    "test:e2e:checkin-deadline": "node scripts/checkin-deadline-e2e.cjs",
+    "test:performance-report": "node --test scripts/http-performance-report.test.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
