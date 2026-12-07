@@ -305,14 +305,51 @@
       list.append(details);
     }
   }
+  
   function confirmExtension(reservation) {
-    confirmation('이용 시간을 30분 연장할까요?', `${reservation.seatCode} · 현재 종료 ${reservationEndTime(reservation)}\n다음 예약과 겹치지 않고 현재 최대 이용 시간 이내인 경우 연장됩니다.`, '연장 확정', async () => {
-      const updated = await api(`/api/reservations/${reservation.id}/extension`, { method: 'PATCH', body: { additionalMinutes: 30 } });
-      state.generation++;
-      state.reservations = state.reservations.map(item => item.id === updated.id ? updated : item);
-      renderMine(); $('#confirm-dialog').close(); await refreshData(true);
-      toast(`이용 시간을 ${reservationEndTime(updated)}까지 연장했어요.`);
-    });
+    // 현재 종료 시각에 30분을 더해 연장 결과를 미리 계산
+    const proposedEndAt = new Date(
+      Date.parse(reservation.endAt) + 30 * 60 * 1000
+    ).toISOString();
+
+    const totalMinutes =
+      (Date.parse(proposedEndAt) - Date.parse(reservation.startAt)) / 60000;
+
+    const message = [
+      `${reservation.seatCode} 좌석`,
+      `현재 종료: ${reservationEndTime(reservation)}`,
+      `연장 후 종료: ${dateLabel(proposedEndAt)} ${timeOf(proposedEndAt)}`,
+      `연장 후 총 이용 시간: ${totalMinutes}분`,
+      `최대 이용 시간: ${state.policy.maxMinutes}분 (조회한 정책 기준)`,
+      '',
+      '추가 시간대가 비어 있고 최대 이용 시간 이내이면 연장됩니다.'
+    ].join('\n');
+
+    confirmation(
+      '이용 시간을 30분 연장할까요?',
+      message,
+      '연장 확정',
+      async () => {
+        const updated = await api(
+          `/api/reservations/${reservation.id}/extension`,
+          {
+            method: 'PATCH',
+            body: { additionalMinutes: 30 }
+          }
+        );
+
+        state.generation++;
+        state.reservations = state.reservations.map(item =>
+          item.id === updated.id ? updated : item
+        );
+
+        renderMine();
+        $('#confirm-dialog').close();
+        await refreshData(true);
+
+        toast(`이용 시간을 ${reservationEndTime(updated)}까지 연장했어요.`);
+      }
+    );
   }
 
   function confirmation(title, text, label, action) {
