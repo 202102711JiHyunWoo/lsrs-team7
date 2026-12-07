@@ -40,6 +40,26 @@ class Sprint2IntegrationTest extends IntegrationSupport {
                 .isInstanceOf(BusinessException.class);
         assertThat(policyRows.count()).isEqualTo(1); assertThat(policies.current().maxMinutes()).isEqualTo(240);
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "NORMAL,30", "NORMAL,90", "NORMAL,120", "EXAM,30", "EXAM,90", "EXAM,120"
+    })
+    void US15_reservationLimitMessageKeepsExactMinutes(PolicyVersion.Mode mode, int maxMinutes) throws Exception {
+        var a=admin(); var u=firstUser(); var s=seat(0);
+        policies.update(a.getId(),new PolicyUpdateRequest(mode,1L,
+                mode==PolicyVersion.Mode.NORMAL ? maxMinutes : 240,
+                mode==PolicyVersion.Mode.EXAM ? maxMinutes : 180,15,3,3));
+        String jwt=token(u);
+        OffsetDateTime start=OffsetDateTime.parse("2026-11-14T10:30:00+09:00");
+        var tooLong=new ReservationRequest(s.getId(),start,start.plusMinutes(maxMinutes+30),policies.current().versionNo());
+        send("/api/reservations",jwt,tooLong).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.message").value("현재 정책에서 최대 "+maxMinutes+"분까지 예약할 수 있습니다."));
+        assertThat(reservations.count()).isZero();
+        var exact=new ReservationRequest(s.getId(),start,start.plusMinutes(maxMinutes),policies.current().versionNo());
+        send("/api/reservations",jwt,exact).andExpect(status().isCreated());
+        assertThat(reservations.count()).isEqualTo(1);
+    }
     @Test void US16_missingNumericFieldIsRejected() throws Exception {
         var a = admin();
         mvc.perform(put("/api/admin/policies").header("Authorization", "Bearer " + token(a)).contentType("application/json")

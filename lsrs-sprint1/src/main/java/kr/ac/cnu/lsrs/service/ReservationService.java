@@ -41,7 +41,7 @@ public class ReservationService {
         TimeRules.validate(start, end, policy.getReservationUnitMinutes());
         if (start.isBefore(now)) throw BusinessException.bad("이미 지난 시각으로 예약할 수 없습니다.");
         if (Duration.between(start, end).toMinutes() > policy.getMaxMinutes())
-            throw BusinessException.bad("현재 정책에서 최대 " + policy.getMaxMinutes() / 60 + "시간까지 예약할 수 있습니다.");
+            throw BusinessException.bad("현재 정책에서 최대 " + policy.getMaxMinutes() + "분까지 예약할 수 있습니다.");
         // The stable user and seat rows serialize every conflicting write; overlap must be rechecked after both locks.
         if (reservations.countConflicts(userId, seat.getId(), start, end, ACTIVE) > 0)
             throw BusinessException.conflict("RESERVATION_CONFLICT", "같은 시간에 이미 예약된 좌석이거나, 내 다른 예약과 시간이 겹칩니다.");
