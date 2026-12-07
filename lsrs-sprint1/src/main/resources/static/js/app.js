@@ -257,7 +257,13 @@
     }
   }
   function renderMine() {
-    const list = $('#my-list'); list.replaceChildren();
+    const list = $('#my-list');
+
+    // 화면을 다시 그리기 전에 예약 이력의 펼침 상태를 기억
+    const historyWasOpen =
+      list.querySelector('.reservation-history')?.open ?? false;
+
+    list.replaceChildren();
     const active = state.reservations.filter(reservation => ['RESERVED', 'CHECKED_IN'].includes(reservation.status));
     $('#my-count').textContent = active.length;
     if (!active.length) list.append(element('p', 'muted', state.reservations.length
@@ -285,6 +291,7 @@
     const history = state.reservations.filter(reservation => !['RESERVED', 'CHECKED_IN'].includes(reservation.status));
     if (history.length) {
       const details = element('details', 'reservation-history');
+      details.open = historyWasOpen;
       details.append(element('summary', '', `지난 예약 내역 ${history.length}건`));
       const statusNames = { COMPLETED: '이용 완료', AUTO_CANCELLED: '노쇼 자동 취소', CANCELLED: '예약 취소' };
       for (const reservation of history) {
