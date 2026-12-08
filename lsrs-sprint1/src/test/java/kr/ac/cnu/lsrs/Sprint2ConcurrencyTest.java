@@ -43,6 +43,34 @@ class Sprint2ConcurrencyTest extends IntegrationSupport {
         assertThat(reservations.findById(r.id()).orElseThrow().getStatus()).isEqualTo(Reservation.Status.AUTO_CANCELLED);
         assertThat(noShowEvents.count()).isEqualTo(1);
     }
+    @Test void US14_cumulativeNoShowTriggersRestrictionAndReleasesAtBoundary() {
+        Instant base = Instant.parse("2026-11-14T01:00:00Z");
+        AppUser student = new AppUser("202202580", "student-boundary@cnu.ac.kr", "hash", AppUser.Role.STUDENT, base);
+
+        // 기준 횟수(3회) 미만 누적 시에는 예약 제한이 적용되지 않는다.
+        student.recordNoShow(base, 3, 3);
+        student.recordNoShow(base.plusSeconds(60), 3, 3);
+        assertThat(student.getNoShowCount()).isEqualTo(2);
+        assertThat(student.isRestricted(base.plusSeconds(60))).isFalse();
+
+        // 3회 도달 시 3일(259200초) 제한이 설정되고, 해제 시각 직전까지 제한 상태가 유지된다.
+        Instant thirdNoShowAt = base.plusSeconds(120);
+        student.recordNoShow(thirdNoShowAt, 3, 3);
+        Instant expectedUntil = thirdNoShowAt.plusSeconds(3 * 86400L);
+        assertThat(student.getNoShowCount()).isEqualTo(3);
+        assertThat(student.getRestrictedUntil()).isEqualTo(expectedUntil);
+        assertThat(student.isRestricted(expectedUntil.minusSeconds(1))).isTrue();
+
+        // 해제 시각(now >= restrictedUntil) 도달 시 즉시 해제된다.
+        assertThat(student.isRestricted(expectedUntil)).isFalse();
+
+        // 해제 후 재노쇼 발생 시 제한 기간이 새로 갱신된다.
+        Instant reNoShowAt = expectedUntil.plusSeconds(60);
+        student.recordNoShow(reNoShowAt, 3, 3);
+        assertThat(student.getNoShowCount()).isEqualTo(4);
+        assertThat(student.getRestrictedUntil()).isEqualTo(reNoShowAt.plusSeconds(3 * 86400L));
+        assertThat(student.isRestricted(reNoShowAt)).isTrue();
+    }
     @RepeatedTest(3) void US09_extensionAndNextReservationCannotOverlap() throws Exception {
         var first=firstUser();var second=secondUser();var seat=seat(0);
         var r=reservationService.reserve(first.getId(),currentRequest(seat));checkInService.checkIn(first.getId(),r.id(),qr.token(seat.getCode()));

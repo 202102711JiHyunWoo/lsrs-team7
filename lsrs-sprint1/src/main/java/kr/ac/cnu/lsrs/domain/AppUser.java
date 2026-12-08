@@ -33,6 +33,11 @@ public class AppUser {
         this.role = role; this.status = Status.PENDING; this.createdAt = now;
     }
     public void activate() { status = Status.ACTIVE; }
+
+    /**
+     * US-14: 노쇼 횟수를 1 누적하고, 확정 시점 정책의 기준 횟수(threshold) 이상이면
+     * 현재 시각 기준 restrictionDays일 뒤까지 예약 제한(restrictedUntil)을 설정·갱신한다.
+     */
     public void recordNoShow(Instant now, int threshold, int restrictionDays) {
         noShowCount++;
         if (noShowCount >= threshold) {
@@ -40,8 +45,12 @@ public class AppUser {
             if (restrictedUntil == null || until.isAfter(restrictedUntil)) restrictedUntil = until;
         }
     }
+
     public void restrictUntil(Instant until) { restrictedUntil = until; }
+
+    /** 현재 시각이 해제 시각(restrictedUntil) 이전인 경우에만 제한 상태로 판정한다(now >= restrictedUntil이면 즉시 해제). */
     public boolean isRestricted(Instant now) { return restrictedUntil != null && now.isBefore(restrictedUntil); }
+
     public Long getId() { return id; }
     public String getStudentNo() { return studentNo; }
     public String getEmail() { return email; }
