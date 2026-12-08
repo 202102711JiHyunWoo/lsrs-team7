@@ -27,6 +27,19 @@ class Sprint2SchedulerTest extends IntegrationSupport {
         assertThat(users.findById(u.getId()).orElseThrow().getNoShowCount()).isEqualTo(1);
         assertThat(noShowEvents.count()).isEqualTo(1);
     }
+
+    @Test void US13_realScheduledJobRemainsIdempotentOnRepeatedTicks() throws Exception {
+        var u=firstUser();var r=reservationService.reserve(u.getId(),currentRequest(seat(0)));
+        clock.advance(Duration.ofMinutes(16));
+        awaitState(r.id(),Reservation.Status.AUTO_CANCELLED);
+
+        // 스케줄러가 여러 번 재실행되어도 노쇼 횟수와 이벤트가 중복 적재되지 않아야 한다.
+        Thread.sleep(200);
+        assertThat(reservations.findById(r.id()).orElseThrow().getStatus()).isEqualTo(Reservation.Status.AUTO_CANCELLED);
+        assertThat(users.findById(u.getId()).orElseThrow().getNoShowCount()).isEqualTo(1);
+        assertThat(noShowEvents.count()).isEqualTo(1);
+    }
+
     @Test void US11_realScheduledJobCompletesWithoutManualTrigger() throws Exception {
         var u=firstUser();var seat=seat(0);var r=reservationService.reserve(u.getId(),currentRequest(seat));
         checkInService.checkIn(u.getId(),r.id(),qr.token(seat.getCode()));
